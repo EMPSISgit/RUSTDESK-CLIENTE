@@ -18,6 +18,8 @@ O que ele altera (apenas se o valor correspondente estiver preenchido):
   6. libs/hbb_common/src/config.rs -> APP_NAME              (APP_NAME + "Suporte")
      flutter/windows/runner/Runner.rc -> nome no .exe do Windows
      res/*.desktop                -> nome no menu do Linux
+  7. libs/hbb_common/src/config.rs -> DEFAULT_DISPLAY_SETTINGS (sempre:
+     sessao remota abre em escala adaptada)
 
 Variaveis de ambiente com os mesmos nomes tem prioridade sobre o custom.env
 (util para configurar via GitHub Secrets sem commitar valores).
@@ -362,6 +364,16 @@ def main():
     patch_static_map(CONFIG_RS, "OVERWRITE_LOCAL_SETTINGS",
                      [("enable-check-update", "N")],
                      "Aviso de nova versao desativado (OVERWRITE_LOCAL_SETTINGS)",
+                     check_only)
+
+    # A sessao remota abre em escala adaptada (a tela remota cabe na janela)
+    # em vez de "original", que e o padrao do RustDesk no desktop. Como DEFAULT
+    # e nao OVERWRITE, o operador ainda pode trocar nas configuracoes ou por
+    # maquina. As maquinas ja acessadas guardam o estilo no proprio arquivo de
+    # peer; quem as converte e migrate_peers_view_style_once (src/common.rs).
+    patch_static_map(CONFIG_RS, "DEFAULT_DISPLAY_SETTINGS",
+                     [("view_style", "adaptive")],
+                     "Escala adaptada como padrao (DEFAULT_DISPLAY_SETTINGS)",
                      check_only)
 
     print("Pronto. Agora compile normalmente (build.py / cargo / flutter).")

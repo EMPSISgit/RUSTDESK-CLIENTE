@@ -196,6 +196,7 @@ pub fn core_main() -> Option<Vec<String>> {
         #[cfg(windows)]
         {
             crate::platform::try_remove_temp_update_files();
+            crate::platform::register_uri_scheme_for_current_user();
             hbb_common::config::PeerConfig::preload_peers();
         }
         std::thread::spawn(move || crate::start_server(false, no_server));

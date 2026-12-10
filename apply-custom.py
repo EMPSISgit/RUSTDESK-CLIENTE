@@ -20,6 +20,7 @@ O que ele altera (apenas se o valor correspondente estiver preenchido):
      res/*.desktop                -> nome no menu do Linux
   7. libs/hbb_common/src/config.rs -> DEFAULT_DISPLAY_SETTINGS (sempre:
      sessao remota abre em escala adaptada)
+  8. libs/portable/src/main.rs     -> pasta do exe portable (BUILD_VARIANT)
 
 Variaveis de ambiente com os mesmos nomes tem prioridade sobre o custom.env
 (util para configurar via GitHub Secrets sem commitar valores).
@@ -38,6 +39,7 @@ CONFIG_RS = os.path.join(ROOT, "libs", "hbb_common", "src", "config.rs")
 COMMON_RS = os.path.join(ROOT, "src", "common.rs")
 CONSTS_DART = os.path.join(ROOT, "flutter", "lib", "consts.dart")
 RUNNER_RC = os.path.join(ROOT, "flutter", "windows", "runner", "Runner.rc")
+PORTABLE_RS = os.path.join(ROOT, "libs", "portable", "src", "main.rs")
 DESKTOP_FILES = (
     os.path.join(ROOT, "res", "rustdesk.desktop"),
     os.path.join(ROOT, "res", "rustdesk-link.desktop"),
@@ -375,6 +377,21 @@ def main():
                      [("view_style", "adaptive")],
                      "Escala adaptada como padrao (DEFAULT_DISPLAY_SETTINGS)",
                      check_only)
+
+    # Todo exe portable se extrai em %LOCALAPPDATA%\<APP_PREFIX>, apagando o
+    # que houver la. O operador ganha uma pasta so dele porque os links
+    # "Conectar" do painel apontam para o exe extraido: com a pasta comum,
+    # abrir o "cliente" (ou outra marca) no mesmo PC faria o link abrir o
+    # programa errado. As demais variantes ficam na pasta de sempre.
+    prefix = "rustdesk"
+    if variant == "operador":
+        app_name = full_app_name(values["APP_NAME"]) if values["APP_NAME"] else prefix
+        prefix = "%s-operador" % app_name.lower()
+    patch_file(PORTABLE_RS,
+               r'const APP_PREFIX: &str = "[^"]*";',
+               'const APP_PREFIX: &str = "%s";' % prefix,
+               "pasta do exe portable = %s" % prefix,
+               check_only)
 
     print("Pronto. Agora compile normalmente (build.py / cargo / flutter).")
 
